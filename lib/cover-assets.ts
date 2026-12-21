@@ -1,0 +1,16 @@
+export const coverImages = {
+  bible: require("../assets/images/covers-optimized/A-Biblia-que-voce-nao-leu.jpg"),
+  ligar: require("../assets/images/covers-optimized/A-Sutil-Arte-de-Ligar.jpg"),
+  triade: require("../assets/images/covers-optimized/A-tríade-do-tempo.jpg"),
+  armadura: require("../assets/images/covers-optimized/Armadura-de-deus.jpg"),
+  foco: require("../assets/images/covers-optimized/Foco.jpg"),
+  mindset: require("../assets/images/covers-optimized/Mindset.jpg"),
+  intencional: require("../assets/images/covers-optimized/O poder de ser intensional.jpg"),
+  oracao: require("../assets/images/covers-optimized/o-poder-da-oração.jpg"),
+  ensinando: require("../assets/images/covers-optimized/ensinando.jpg"),
+  forcas: require("../assets/images/covers-optimized/forcas-para-recomecar.jpg"),
+  mente: require("../assets/images/covers-optimized/mente organizada.jpg"),
+  corpo: require("../assets/images/covers-optimized/o corpo fala.jpg"),
+  habito: require("../assets/images/covers-optimized/quebrando hábito.jpg"),
+  paz: require("../assets/images/covers-optimized/viver-em-paz-para-morrer-em-paz.jpg"),
+} as const;

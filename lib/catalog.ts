@@ -20,7 +20,9 @@ export type Book = {
 
 export const categories = ["Todos", "Espiritualidade", "Desenvolvimento", "Negócios", "Relacionamentos"];
 
-export const books: Book[] = [
+export const books: Book[
+
+] = [
   {
     id: "a-biblia-que-voce-nao-leu",
     title: "A Bíblia que você não leu",

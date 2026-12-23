@@ -10,6 +10,7 @@ export default function ProfileScreen() {
   const { theme, setTheme, palette } = useThemeContext();
   const C = { bg: palette.background, surface: palette.surface, cream: palette.foreground, muted: palette.muted, gold: palette.primary, border: palette.border };
   const styles = React.useMemo(() => createStyles(C), [palette]);
+  const MenuRow = ({ icon, title, subtitle }: { icon: keyof typeof MaterialIcons.glyphMap; title: string; subtitle: string }) => <Pressable style={styles.menuRow}><MaterialIcons name={icon} size={21} color={C.muted} /><View style={{ flex: 1 }}><Text style={styles.menuTitle}>{title}</Text><Text style={styles.menuSubtitle}>{subtitle}</Text></View><MaterialIcons name="chevron-right" size={19} color={C.muted} /></Pressable>;
   return <ScreenContainer edges={["top"]}><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
     <Text style={styles.eyebrow}>LUMINA</Text><Text style={styles.title}>Perfil</Text>
     <Pressable onPress={() => router.push("/auth")} style={({ pressed }) => [styles.accountCard, pressed && styles.pressed]}><View style={styles.avatar}><Text style={styles.avatarText}>M</Text></View><View style={{ flex: 1 }}><Text style={styles.accountTitle}>Entre para sincronizar sua biblioteca</Text><Text style={styles.accountBody}>Google ou código por SMS</Text></View><MaterialIcons name="chevron-right" size={22} color={C.gold} /></Pressable>
@@ -30,7 +31,6 @@ export default function ProfileScreen() {
     <Text style={styles.version}>Lumina 1.0 · Livraria digital premium</Text>
   </ScrollView></ScreenContainer>;
 }
-function MenuRow({ icon, title, subtitle }: { icon: keyof typeof MaterialIcons.glyphMap; title: string; subtitle: string }) { return <Pressable style={styles.menuRow}><MaterialIcons name={icon} size={21} color={C.muted} /><View style={{ flex: 1 }}><Text style={styles.menuTitle}>{title}</Text><Text style={styles.menuSubtitle}>{subtitle}</Text></View><MaterialIcons name="chevron-right" size={19} color={C.muted} /></Pressable>; }
 function createStyles(C: Record<string, string>) { return StyleSheet.create({
  content:{paddingHorizontal:20,paddingTop:22,paddingBottom:42},eyebrow:{color:C.gold,fontSize:9,letterSpacing:1.6,fontWeight:"700",marginBottom:5},title:{color:C.cream,fontFamily:"Georgia",fontSize:30,marginBottom:24},
  accountCard:{flexDirection:"row",alignItems:"center",gap:12,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,borderRadius:15,padding:14,marginBottom:27},avatar:{width:43,height:43,borderRadius:22,backgroundColor:C.gold,alignItems:"center",justifyContent:"center"},avatarText:{color:C.bg,fontWeight:"700",fontSize:16},accountTitle:{color:C.cream,fontSize:13,fontWeight:"700"},accountBody:{color:C.muted,fontSize:11,marginTop:4},

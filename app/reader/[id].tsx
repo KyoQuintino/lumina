@@ -17,7 +17,7 @@ export default function ReaderScreen() {
   const book = getBook(id);
   const { progress, setProgress } = useLibrary();
   const [page, setPage] = useState(() => Math.max(1, Math.round(((progress[id ?? ""] ?? 0) / 100) * (book?.pages ?? 200))));
-  const totalPages = book?.pages ?? 200;
+  const totalPages = book?.pages || 200;
   const percent = Math.min(100, Math.max(0, Math.round((page / totalPages) * 100)));
 
   useEffect(() => { if (book) setProgress(book.id, percent); }, [book, percent, setProgress]);

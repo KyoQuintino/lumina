@@ -53,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     "color-muted": selected.colors.muted,
     "color-border": selected.colors.border,
   }), [selected]);
-  const colorScheme = selected.dark ? "dark" : "light";
+  const colorScheme: "light" | "dark" = selected.dark ? "dark" : "light";
   const setColorScheme = useCallback((scheme: "light" | "dark") => setTheme(scheme === "dark" ? "dark" : "light"), [setTheme]);
   const value = useMemo(() => ({ theme, setTheme, colorScheme, setColorScheme, palette: selected.colors }), [theme, setTheme, colorScheme, setColorScheme, selected]);
   return <ThemeContext.Provider value={value}><View style={[{ flex: 1 }, themeVariables]}>{children}</View></ThemeContext.Provider>;

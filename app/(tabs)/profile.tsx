@@ -27,7 +27,7 @@ export default function ProfileScreen() {
     <Text style={styles.sectionLabel}>PARA LEITORES</Text>
     <View style={styles.menuCard}><MenuRow icon="download-for-offline" title="Downloads offline" subtitle="Gerencie seus e-books salvos" /><MenuRow icon="notifications-none" title="Preferências de leitura" subtitle="Fonte e progresso" /><MenuRow icon="help-outline" title="Ajuda e suporte" subtitle="Estamos aqui para ajudar" /></View>
     <Text style={styles.sectionLabel}>ÁREA DA EDITORA</Text>
-    <Pressable style={({ pressed }) => [styles.adminCard, pressed && styles.pressed]}><View style={styles.adminIcon}><MaterialIcons name="library-books" size={22} color={C.gold} /></View><View style={{ flex: 1 }}><Text style={styles.adminTitle}>Catálogo da editora</Text><Text style={styles.adminBody}>Cadastrar capas, detalhes e preços</Text></View><View style={styles.adminBadge}><Text style={styles.adminBadgeText}>ADMIN</Text></View></Pressable>
+    <Pressable onPress={() => router.push("/admin")} accessibilityRole="button" style={({ pressed }) => [styles.adminCard, pressed && styles.pressed]}><View style={styles.adminIcon}><MaterialIcons name="library-books" size={22} color={C.gold} /></View><View style={{ flex: 1 }}><Text style={styles.adminTitle}>Catálogo da editora</Text><Text style={styles.adminBody}>Cadastrar capas, detalhes e preços</Text></View><View style={styles.adminBadge}><Text style={styles.adminBadgeText}>ADMIN</Text></View></Pressable>
     <Text style={styles.version}>Lumina 1.0 · Livraria digital premium</Text>
   </ScrollView></ScreenContainer>;
 }

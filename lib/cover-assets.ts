@@ -23,8 +23,6 @@ export const coverImages = {
   dias21: remoteCover("21-dias.jpg"),
   dias40: remoteCover("40-dias.jpg"),
   pazDiabo: remoteCover("A paz do diabo.jpg"),
-  guerraNicolau: remoteCover("A-arte-da-guerra-Nicolau.jpg"),
-  guerraSunTzu: remoteCover("A-arte-da-guerra-sun-tzu.jpg"),
   leisEspirituais: remoteCover("As-7-Leis-Espirituais.jpg"),
   jesusAma: remoteCover("Jesus ama.jpg"),
   leiAtracao: remoteCover("Lei-da-atração.jpg"),

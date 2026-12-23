@@ -18,7 +18,9 @@ export type Book = {
   featured?: boolean;
 };
 
-export const categories = ["Todos", "Espiritualidade", "Desenvolvimento", "Negócios", "Relacionamentos"];
+export const categories = [
+
+];
 
 export const books: Book[
 

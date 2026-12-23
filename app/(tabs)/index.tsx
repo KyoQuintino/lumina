@@ -7,11 +7,14 @@ import { BookCover } from "@/components/book-cover";
 import { ScreenContainer } from "@/components/screen-container";
 import { books, categories, formatPrice, type Book } from "@/lib/catalog";
 import { useLibrary } from "@/lib/library-context";
+import { useThemeContext } from "@/lib/theme-provider";
 
-const COLORS = { bg: "#110F12", surface: "#1D181E", surfaceAlt: "#251F26", cream: "#F8F3EC", muted: "#A99E9A", gold: "#D6B273", border: "#3B3038", green: "#9BC09A" };
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { palette } = useThemeContext();
+  const COLORS = { bg: palette.background, surface: palette.surface, surfaceAlt: palette.surface, cream: palette.foreground, muted: palette.muted, gold: palette.primary, border: palette.border, green: palette.primary };
+  const styles = useMemo(() => createStyles(COLORS), [palette]);
   const { isOwned, addToLibrary, progress } = useLibrary();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
@@ -30,7 +33,7 @@ export default function HomeScreen() {
   const continueBook = books.find((book) => isOwned(book.id) && (progress[book.id] ?? 0) > 0) ?? books[0];
 
   return (
-    <ScreenContainer edges={["top"]} safeAreaClassName="bg-[#110F12]">
+    <ScreenContainer edges={["top"]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
@@ -131,7 +134,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(COLORS: Record<string, string>) { return StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 38 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 },
   eyebrow: { color: COLORS.gold, fontSize: 9, fontWeight: "700", letterSpacing: 1.7, marginBottom: 4 },
@@ -140,11 +143,11 @@ const styles = StyleSheet.create({
   profileLetter: { color: COLORS.bg, fontSize: 15, fontWeight: "700" },
   searchBox: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 13, paddingHorizontal: 13, height: 47, marginBottom: 22 },
   searchInput: { flex: 1, color: COLORS.cream, fontSize: 14, paddingVertical: 0 },
-  hero: { minHeight: 230, borderRadius: 18, backgroundColor: "#291F28", overflow: "hidden", flexDirection: "row", padding: 19, position: "relative", marginBottom: 28 },
+  hero: { minHeight: 230, borderRadius: 18, backgroundColor: COLORS.surface, overflow: "hidden", flexDirection: "row", padding: 19, position: "relative", marginBottom: 28 },
   heroCopy: { flex: 1, zIndex: 1, paddingRight: 6 },
   heroKicker: { color: COLORS.gold, fontSize: 9, letterSpacing: 1.6, fontWeight: "700", marginBottom: 13 },
   heroTitle: { color: COLORS.cream, fontFamily: "Georgia", fontSize: 23, lineHeight: 27, maxWidth: 195 },
-  heroBody: { color: "#C6B9B4", fontSize: 12, lineHeight: 17, marginTop: 9, maxWidth: 185 },
+  heroBody: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 9, maxWidth: 185 },
   heroButton: { backgroundColor: COLORS.gold, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 7, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginTop: 16 },
   heroButtonText: { color: COLORS.bg, fontWeight: "700", fontSize: 11 },
   heroBook: { justifyContent: "center", alignItems: "center", marginLeft: -2, marginRight: -2, transform: [{ rotate: "6deg" }] },
@@ -159,7 +162,7 @@ const styles = StyleSheet.create({
   continueTitle: { color: COLORS.cream, fontFamily: "Georgia", fontSize: 16, lineHeight: 19 },
   continueAuthor: { color: COLORS.muted, fontSize: 11 },
   continueMeta: { color: COLORS.muted, fontSize: 10 },
-  progressLine: { height: 3, backgroundColor: "#493C46", borderRadius: 3, overflow: "hidden", marginTop: 4, width: "92%" },
+  progressLine: { height: 3, backgroundColor: COLORS.border, borderRadius: 3, overflow: "hidden", marginTop: 4, width: "92%" },
   progressFill: { height: 3, backgroundColor: COLORS.gold, borderRadius: 3 },
   featuredRow: { gap: 15, paddingRight: 20 },
   featuredItem: { width: 126 },
@@ -175,11 +178,11 @@ const styles = StyleSheet.create({
   catalogCopy: { flex: 1, gap: 3 },
   catalogTitle: { color: COLORS.cream, fontFamily: "Georgia", fontSize: 15 },
   catalogAuthor: { color: COLORS.muted, fontSize: 10 },
-  catalogDescription: { color: "#B8ACA8", fontSize: 11, lineHeight: 15 },
+  catalogDescription: { color: COLORS.muted, fontSize: 11, lineHeight: 15 },
   catalogPrice: { color: COLORS.gold, fontSize: 11, fontWeight: "700", marginTop: 2 },
   emptyText: { color: COLORS.muted, textAlign: "center", paddingVertical: 30, fontSize: 13 },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(10, 8, 10, 0.82)", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: "#201920", borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 22, paddingBottom: 30, borderWidth: 1, borderColor: COLORS.border },
+  modalCard: { backgroundColor: COLORS.surface, borderTopLeftRadius: 25, borderTopRightRadius: 25, padding: 22, paddingBottom: 30, borderWidth: 1, borderColor: COLORS.border },
   closeButton: { alignSelf: "flex-end", padding: 4, marginBottom: 4 },
   modalTop: { flexDirection: "row", gap: 18, alignItems: "center" },
   modalInfo: { flex: 1, gap: 7 },
@@ -188,10 +191,10 @@ const styles = StyleSheet.create({
   modalAuthor: { color: COLORS.muted, fontSize: 12 },
   rating: { color: COLORS.gold, fontSize: 12, marginTop: 4 },
   ratingMuted: { color: COLORS.muted },
-  modalDescription: { color: "#C7BBB5", fontSize: 14, lineHeight: 21, marginTop: 21 },
+  modalDescription: { color: COLORS.muted, fontSize: 14, lineHeight: 21, marginTop: 21 },
   modalDivider: { height: 1, backgroundColor: COLORS.border, marginVertical: 20 },
   primaryButton: { backgroundColor: COLORS.gold, minHeight: 48, borderRadius: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   primaryButtonText: { color: COLORS.bg, fontSize: 13, fontWeight: "700" },
   secureNote: { color: COLORS.muted, fontSize: 10, textAlign: "center", marginTop: 12 },
   pressed: { opacity: 0.72 },
-});
+}); }

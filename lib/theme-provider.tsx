@@ -11,7 +11,7 @@ export const THEME_OPTIONS: { id: LuminaTheme; label: string; description: strin
   { id: "sepia", label: "Sépia", description: "Papel e tons acolhedores", swatch: "#A77B4F", dark: false, colors: { primary:"#A77B4F", background:"#F1E6D2", surface:"#FAF2E3", foreground:"#493829", muted:"#88745F", border:"#DCCBB1" } },
   { id: "ocean", label: "Oceano", description: "Azul profundo e serenidade", swatch: "#65B6C8", dark: true, colors: { primary:"#65B6C8", background:"#0D1B25", surface:"#162A37", foreground:"#EAF4F6", muted:"#9BB1BC", border:"#294553" } },
 ];
-type ThemeContextValue = { theme: LuminaTheme; setTheme: (theme: LuminaTheme) => void; palette: Record<string,string> };
+type ThemeContextValue = { theme: LuminaTheme; setTheme: (theme: LuminaTheme) => void; colorScheme: "light" | "dark"; setColorScheme: (scheme: "light" | "dark") => void; palette: Record<string,string> };
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "lumina:selected-theme";
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -53,7 +53,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     "color-muted": selected.colors.muted,
     "color-border": selected.colors.border,
   }), [selected]);
-  const value = useMemo(() => ({ theme, setTheme, palette: selected.colors }), [theme, setTheme, selected]);
+  const colorScheme = selected.dark ? "dark" : "light";
+  const setColorScheme = useCallback((scheme: "light" | "dark") => setTheme(scheme === "dark" ? "dark" : "light"), [setTheme]);
+  const value = useMemo(() => ({ theme, setTheme, colorScheme, setColorScheme, palette: selected.colors }), [theme, setTheme, colorScheme, setColorScheme, selected]);
   return <ThemeContext.Provider value={value}><View style={[{ flex: 1 }, themeVariables]}>{children}</View></ThemeContext.Provider>;
 }
 export function useThemeContext(): ThemeContextValue {

@@ -655,6 +655,20 @@ export const books: Book[] = [
     rating: "—",
     tag: "Novo acervo",
   },
+  {
+    id: "armadura-de-deus",
+    title: "Armadura de Deus",
+    author: "Edição Lumina",
+    description: "Capa importada do acervo Capas-de-E-book. Detalhes editoriais desta edição serão atualizados.",
+    price: 19.9,
+    category: "Espiritualidade",
+    cover: "#3D4962",
+    accent: "#E3B77E",
+    image: coverImages.armadura,
+    pages: 0,
+    rating: "—",
+    tag: "Novo acervo",
+  },
 ];
 
 export function getBook(id: string | string[] | undefined) {

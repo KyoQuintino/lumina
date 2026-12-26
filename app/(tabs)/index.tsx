@@ -1,11 +1,11 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";\nimport { useSiteContent } from "@/lib/site-content";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { BookCover } from "@/components/book-cover";
 import { ScreenContainer } from "@/components/screen-container";
-import { books, categories, formatPrice, type Book } from "@/lib/catalog";
+import { categories, formatPrice, type Book } from "@/lib/catalog";
 import { useLibrary } from "@/lib/library-context";
 import { useThemeContext } from "@/lib/theme-provider";
 
@@ -15,7 +15,7 @@ export default function HomeScreen() {
   const { palette } = useThemeContext();
   const COLORS = { bg: palette.background, surface: palette.surface, surfaceAlt: palette.surface, cream: palette.foreground, muted: palette.muted, gold: palette.primary, border: palette.border, green: palette.primary };
   const styles = useMemo(() => createStyles(COLORS), [palette]);
-  const { isOwned, addToLibrary, progress } = useLibrary();
+  const { isOwned, addToLibrary, progress } = useLibrary();\n  const { books, content } = useSiteContent();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
@@ -37,7 +37,7 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>SUA LIVRARIA DIGITAL</Text>
+            <Text style={styles.eyebrow}>{content.homepage.eyebrow || "SUA LIVRARIA DIGITAL"}</Text>
             <Text style={styles.wordmark}>lumina</Text>
           </View>
           <Pressable onPress={() => router.push("/auth")} style={({ pressed }) => [styles.profileButton, pressed && styles.pressed]}>
@@ -54,8 +54,8 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           <View style={styles.heroCopy}>
             <Text style={styles.heroKicker}>ACERVO DA VEZ</Text>
-            <Text style={styles.heroTitle}>Uma boa leitura começa com a próxima página.</Text>
-            <Text style={styles.heroBody}>Descubra histórias para desacelerar, aprender e olhar o mundo de outro jeito.</Text>
+            <Text style={styles.heroTitle}>{content.homepage.title || "Uma boa leitura começa com a próxima página."}</Text>
+            <Text style={styles.heroBody}>{content.homepage.description || "Descubra histórias para desacelerar, aprender e olhar o mundo de outro jeito."}</Text>
             <Pressable onPress={() => { setQuery(""); setSelectedCategory("Todos"); }} style={({ pressed }) => [styles.heroButton, pressed && styles.pressed]}>
               <Text style={styles.heroButtonText}>Explorar catálogo</Text>
               <MaterialIcons name="arrow-forward" size={17} color={COLORS.bg} />

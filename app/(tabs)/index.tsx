@@ -27,7 +27,7 @@ export default function HomeScreen() {
       const matchesQuery = !normalized || `${book.title} ${book.author} ${book.category}`.toLowerCase().includes(normalized);
       return matchesCategory && matchesQuery;
     });
-  }, [query, selectedCategory]);
+  }, [books, query, selectedCategory]);
 
   const featured = books.find((book) => book.featured) ?? books[0];
   const continueBook = books.find((book) => isOwned(book.id) && (progress[book.id] ?? 0) > 0) ?? books[0];

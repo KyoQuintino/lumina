@@ -1,6 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";\nimport { useSiteContent } from "@/lib/site-content";
+import { useMemo, useState } from "react";
+import { useSiteContent } from "@/lib/site-content";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { BookCover } from "@/components/book-cover";
@@ -15,7 +16,8 @@ export default function HomeScreen() {
   const { palette } = useThemeContext();
   const COLORS = { bg: palette.background, surface: palette.surface, surfaceAlt: palette.surface, cream: palette.foreground, muted: palette.muted, gold: palette.primary, border: palette.border, green: palette.primary };
   const styles = useMemo(() => createStyles(COLORS), [palette]);
-  const { isOwned, addToLibrary, progress } = useLibrary();\n  const { books, content } = useSiteContent();
+  const { isOwned, addToLibrary, progress } = useLibrary();
+  const { books, content } = useSiteContent();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);

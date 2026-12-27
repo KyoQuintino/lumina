@@ -30,7 +30,7 @@ async function verifyAdmin(req: VercelRequest) {
   if (!response.ok) return false;
   const data = await response.json() as { users?: Array<{ email?: string; emailVerified?: boolean }> };
   const user = data.users?.[0];
-  const adminEmail = (process.env.LUMINA_ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminEmail = (process.env.LUMINA_ADMIN_EMAIL || process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   return Boolean(user?.email && user.emailVerified && adminEmail && user.email.toLowerCase() === adminEmail);
 }
 function validContent(value: unknown): value is SiteContent {

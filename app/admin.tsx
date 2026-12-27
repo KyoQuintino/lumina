@@ -127,6 +127,45 @@ export default function AdminScreen() {
 function Field({label,value,onChangeText,multiline=false,keyboardType="default",C}:{label:string;value:string;onChangeText:(v:string)=>void;multiline?:boolean;keyboardType?:"default"|"decimal-pad";C:Record<string,string>}) {
   return <View style={{marginBottom:13}}><Text style={{color:C.muted,fontSize:10,fontWeight:"700",letterSpacing:1,marginBottom:7}}>{label.toUpperCase()}</Text><TextInput value={value} onChangeText={onChangeText} multiline={multiline} keyboardType={keyboardType} placeholderTextColor={C.muted} style={{color:C.text,backgroundColor:C.bg,borderWidth:1,borderColor:C.border,borderRadius:10,paddingHorizontal:12,paddingVertical:11,minHeight:46,textAlignVertical:multiline?"top":"center"}}/></View>;
 }
-function createStyles(C:Record<string,string>){return StyleSheet.create({
- page:{paddingHorizontal:20,paddingTop:18,paddingBottom:48},center:{flex:1,alignItems:"center",justifyContent:"center",gap:12},back:{flexDirection:"row",alignItems:"center",gap:8,paddingVertical:10,marginBottom:18},eyebrow:{color:C.gold,fontSize:10,letterSpacing:1.8,fontWeight:"700",marginBottom:8},title:{color:C.text,fontFamily:"Georgia",fontSize:29,marginBottom:8},body:{color:C.text,fontSize:13},muted:{color:C.muted,fontSize:12,lineHeight:19},lock:{width:62,height:62,borderRadius:18,backgroundColor:C.surface,borderWidth:1,borderColor:C.border,alignItems:"center",justifyContent:"center",marginTop:60,marginBottom:18},primary:{marginTop:22,backgroundColor:C.gold,borderRadius:12,paddingVertical:14,alignItems:"center},primaryText:{color:C.bg,fontWeight:"700",fontSize:13},logout:{alignSelf:"flex-start",marginTop:12,paddingVertical:8},logoutText:{color:C.gold,fontSize:12,fontWeight:"700"},stats:{flexDirection:"row",gap:12,marginTop:24,marginBottom:22},stat:{flex:1,backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:14,padding:16},statValue:{color:C.gold,fontFamily:"Georgia",fontSize:27},statLabel:{color:C.muted,fontSize:10,marginTop:5},tabs:{flexDirection:"row",gap:8,marginBottom:20},tab:{flex:1,paddingVertical:12,borderRadius:10,borderWidth:1,borderColor:C.border,alignItems:"center"},tabActive:{backgroundColor:C.gold,borderColor:C.gold},tabText:{color:C.muted,fontWeight:"700",fontSize:12},tabTextActive:{color:C.bg},section:{color:C.muted,fontSize:9,letterSpacing:1.6,fontWeight:"700",marginBottom:10},sectionRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},smallButton:{flexDirection:"row",alignItems:"center",gap:3,backgroundColor:C.gold,paddingHorizontal:10,paddingVertical:7,borderRadius:8},smallButtonText:{color:C.bg,fontWeight:"700",fontSize:10},bookPicker:{gap:8,paddingBottom:14},bookChip:{maxWidth:180,paddingHorizontal:12,paddingVertical:9,borderRadius:9,borderWidth:1,borderColor:C.border,backgroundColor:C.surface},bookChipActive:{backgroundColor:C.gold,borderColor:C.gold},bookChipText:{color:C.muted,fontSize:11},bookChipTextActive:{color:C.bg,fontWeight:"700"},editor:{backgroundColor:C.surface,borderColor:C.border,borderWidth:1,borderRadius:14,padding:14,marginTop:4},hint:{color:C.muted,fontSize:10,lineHeight:16,marginTop:8,marginBottom:12},removeButton:{flexDirection:"row",alignItems:"center",gap:7,paddingVertical:10,marginTop:8},removeText:{color:"#E58A8A",fontSize:12,fontWeight:"700"},saveButton:{backgroundColor:C.gold,borderRadius:11,minHeight:50,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8,marginTop:18},saveText:{color:C.bg,fontWeight:"800",fontSize:13},error:{color:"#E58A8A",fontSize:12,marginTop:14},notice:{color:"#72C9A1",fontSize:12,marginTop:14}
-});}
+function createStyles(C: Record<string, string>) {
+  return StyleSheet.create({
+    page: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 48 },
+    center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
+    back: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, marginBottom: 18 },
+    eyebrow: { color: C.gold, fontSize: 10, letterSpacing: 1.8, fontWeight: "700", marginBottom: 8 },
+    title: { color: C.text, fontFamily: "Georgia", fontSize: 29, marginBottom: 8 },
+    body: { color: C.text, fontSize: 13 },
+    muted: { color: C.muted, fontSize: 12, lineHeight: 19 },
+    lock: { width: 62, height: 62, borderRadius: 18, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center", marginTop: 60, marginBottom: 18 },
+    primary: { marginTop: 22, backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+    primaryText: { color: C.bg, fontWeight: "700", fontSize: 13 },
+    logout: { alignSelf: "flex-start", marginTop: 12, paddingVertical: 8 },
+    logoutText: { color: C.gold, fontSize: 12, fontWeight: "700" },
+    stats: { flexDirection: "row", gap: 12, marginTop: 24, marginBottom: 22 },
+    stat: { flex: 1, backgroundColor: C.surface, borderColor: C.border, borderWidth: 1, borderRadius: 14, padding: 16 },
+    statValue: { color: C.gold, fontFamily: "Georgia", fontSize: 27 },
+    statLabel: { color: C.muted, fontSize: 10, marginTop: 5 },
+    tabs: { flexDirection: "row", gap: 8, marginBottom: 20 },
+    tab: { flex: 1, paddingVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: "center" },
+    tabActive: { backgroundColor: C.gold, borderColor: C.gold },
+    tabText: { color: C.muted, fontWeight: "700", fontSize: 12 },
+    tabTextActive: { color: C.bg },
+    section: { color: C.muted, fontSize: 9, letterSpacing: 1.6, fontWeight: "700", marginBottom: 10 },
+    sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+    smallButton: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: C.gold, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8 },
+    smallButtonText: { color: C.bg, fontWeight: "700", fontSize: 10 },
+    bookPicker: { gap: 8, paddingBottom: 14 },
+    bookChip: { maxWidth: 180, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 9, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface },
+    bookChipActive: { backgroundColor: C.gold, borderColor: C.gold },
+    bookChipText: { color: C.muted, fontSize: 11 },
+    bookChipTextActive: { color: C.bg, fontWeight: "700" },
+    editor: { backgroundColor: C.surface, borderColor: C.border, borderWidth: 1, borderRadius: 14, padding: 14, marginTop: 4 },
+    hint: { color: C.muted, fontSize: 10, lineHeight: 16, marginTop: 8, marginBottom: 12 },
+    removeButton: { flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, marginTop: 8 },
+    removeText: { color: "#E58A8A", fontSize: 12, fontWeight: "700" },
+    saveButton: { backgroundColor: C.gold, borderRadius: 11, minHeight: 50, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 18 },
+    saveText: { color: C.bg, fontWeight: "800", fontSize: 13 },
+    error: { color: "#E58A8A", fontSize: 12, marginTop: 14 },
+    notice: { color: "#72C9A1", fontSize: 12, marginTop: 14 },
+  });
+}

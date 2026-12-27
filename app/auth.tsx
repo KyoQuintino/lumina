@@ -1,13 +1,14 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
 } from "firebase/auth";
 import { ScreenContainer } from "@/components/screen-container";
 import { firebaseAuth } from "@/lib/firebase";
@@ -21,6 +22,23 @@ export default function AuthScreen() {
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    getRedirectResult(firebaseAuth)
+      .then((result) => {
+        if (result?.user) router.replace("/");
+      })
+      .catch((error: { code?: string }) => {
+        const messages: Record<string, string> = {
+          "auth/unauthorized-domain": "Este domínio ainda não está autorizado no Firebase.",
+          "auth/operation-not-allowed": "O login Google não está habilitado no Firebase Authentication.",
+          "auth/account-exists-with-different-credential": "Este e-mail já está cadastrado por outro método de acesso.",
+          "auth/network-request-failed": "Falha de conexão. Verifique a internet e tente novamente.",
+        };
+        setMessage(messages[error.code || ""] || `Falha no login Google (${error.code || "erro desconhecido"}).`);
+        setBusy(false);
+      });
+  }, [router]);
 
   const handleEmail = async () => {
     setBusy(true); setMessage("");
@@ -46,11 +64,17 @@ export default function AuthScreen() {
   const handleGoogle = async () => {
     setBusy(true); setMessage("");
     try {
-      await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
-      router.replace("/");
-    } catch {
-      setMessage("Não foi possível entrar com Google. Tente novamente.");
-    } finally { setBusy(false); }
+      await signInWithRedirect(firebaseAuth, new GoogleAuthProvider());
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      const messages: Record<string, string> = {
+        "auth/unauthorized-domain": "Este domínio ainda não está autorizado no Firebase.",
+        "auth/operation-not-allowed": "O login Google não está habilitado no Firebase Authentication.",
+        "auth/network-request-failed": "Falha de conexão. Verifique a internet e tente novamente.",
+      };
+      setMessage(messages[code || ""] || `Falha no login Google (${code || "erro desconhecido"}).`);
+      setBusy(false);
+    }
   };
 
   const handleReset = async () => {

@@ -40,7 +40,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(401).json({ error: "Não foi possível validar esta conta." });
     }
 
-    const adminEmail = (process.env.LUMINA_ADMIN_EMAIL || "").trim().toLowerCase();
+    const adminEmail = (process.env.LUMINA_ADMIN_EMAIL || process.env.ADMIN_EMAIL || "").trim().toLowerCase();
     const isAdmin = Boolean(adminEmail && user.email.toLowerCase() === adminEmail && user.emailVerified);
 
     return res.status(200).json({

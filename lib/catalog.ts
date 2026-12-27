@@ -514,6 +514,7 @@ export const books: Book[] = [
     category: "Relacionamentos",
     cover: "#514737",
     accent: "#E3B77E",
+    image: coverImages.imageEspecial,
     pages: 0,
     rating: "—",
     tag: "Novo acervo",

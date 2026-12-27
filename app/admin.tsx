@@ -1,7 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { ScreenContainer } from "@/components/screen-container";
 import { books as defaultBooks } from "@/lib/catalog";
@@ -153,7 +153,7 @@ function createStyles(C: Record<string, string>) {
     tabActive: { backgroundColor: C.gold, borderColor: C.gold },
     tabText: { color: C.muted, fontWeight: "700", fontSize: 12 },
     tabTextActive: { color: C.bg },
-    section: { color: C.muted, fontSize: 9, letterSpacing: 1.6, fontWeight: "700", marginBottom: 10 },
+    fieldLabel: { color: C.muted, fontSize: 10, fontWeight: "700", letterSpacing: 1, marginBottom: 8 },\n    categoryOptions: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 14 },\n    categoryChip: { borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 8, backgroundColor: C.bg },\n    categoryChipActive: { backgroundColor: C.gold, borderColor: C.gold },\n    categoryText: { color: C.muted, fontSize: 10, fontWeight: "600" },\n    categoryTextActive: { color: C.bg },\n    coverPreview: { alignItems: "flex-start", marginTop: 2, marginBottom: 8 },\n    coverImage: { width: 112, height: 156, borderRadius: 8, backgroundColor: C.bg, borderWidth: 1, borderColor: C.border },\n    section: { color: C.muted, fontSize: 9, letterSpacing: 1.6, fontWeight: "700", marginBottom: 10 },
     sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     smallButton: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: C.gold, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 8 },
     smallButtonText: { color: C.bg, fontWeight: "700", fontSize: 10 },

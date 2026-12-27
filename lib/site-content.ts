@@ -16,18 +16,29 @@ export function toEditableBooks(source: Book[] = defaultBooks): EditableBook[] {
   return source.map(({ id, title, author, description, price, category }) => ({ id, title, author, description, price, category }));
 }
 export function mergeBooks(overrides: EditableBook[] | null | undefined): Book[] {
-  if (!overrides?.length) return defaultBooks;
-  const byId = new Map(overrides.map((book) => [book.id, book]));
-  const merged = defaultBooks.map((book) => {
-    const saved = byId.get(book.id);
-    return saved ? { ...book, ...saved, image: saved.coverUrl ? { uri: saved.coverUrl } : book.image } : book;
-  });
-  const known = new Set(defaultBooks.map((book) => book.id));
-  const added = overrides.filter((book) => !known.has(book.id)).map((book) => ({
-    ...book, cover: "#304C58", accent: "#E3B77E", image: book.coverUrl ? { uri: book.coverUrl } : { uri: "" },
-    pages: 0, rating: "—",
-  } as Book));
-  return [...merged, ...added].sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+  if (overrides == null) return defaultBooks;
+
+  const defaultsById = new Map(defaultBooks.map((book) => [book.id, book]));
+  return overrides
+    .map((saved) => {
+      const original = defaultsById.get(saved.id);
+      if (original) {
+        return {
+          ...original,
+          ...saved,
+          image: saved.coverUrl ? { uri: saved.coverUrl } : original.image,
+        };
+      }
+      return {
+        ...saved,
+        cover: "#304C58",
+        accent: "#E3B77E",
+        image: { uri: saved.coverUrl || "" },
+        pages: 0,
+        rating: "—",
+      } as Book;
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
 }
 export function useSiteContent() {
   const [content, setContent] = useState<SiteContent>({

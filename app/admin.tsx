@@ -40,7 +40,10 @@ export default function AdminScreen() {
           const saved = await fetch("/api/admin/content");
           if (saved.ok) {
             const data = await saved.json() as { content?: SiteContent | null };
-            if (data.content?.books?.length) setContent({ books: data.content.books, homepage: { ...defaultHomepage, ...data.content.homepage } });
+            if (data.content && Array.isArray(data.content.books)) {
+              setContent({ books: data.content.books, homepage: { ...defaultHomepage, ...data.content.homepage } });
+              setSelectedId(data.content.books[0]?.id ?? "");
+            }
           }
         }
       } catch { setError("Não foi possível confirmar seu acesso. Atualize a página e tente novamente."); }

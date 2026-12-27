@@ -53,7 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!validContent(req.body)) return res.status(400).json({ error: "Conteúdo inválido. Confira os campos e tente novamente." });
     const sql = getSql();
     await sql`INSERT INTO public.lumina_site_content (content_key, payload, updated_at)
-      VALUES (main, ${JSON.stringify(req.body)}::jsonb, now())
+      VALUES (${"main"}, ${JSON.stringify(req.body)}::jsonb, now())
       ON CONFLICT (content_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = now()`;
     return res.status(200).json({ success: true, updatedAt: new Date().toISOString() });
   } catch {

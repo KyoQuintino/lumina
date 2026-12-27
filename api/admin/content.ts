@@ -1,23 +1,14 @@
-import mysql from "mysql2/promise";
+import { neon } from "@neondatabase/serverless";
 
 type VercelRequest = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
 type VercelResponse = { status: (code: number) => VercelResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void };
 type EditableBook = { id: string; title: string; author: string; description: string; price: number; category: string; coverUrl?: string };
 type SiteContent = { books: EditableBook[]; homepage: { eyebrow?: string; title?: string; description?: string; featuredBookId?: string } };
 
-let pool: mysql.Pool | null = null;
-function getPool() {
+function getSql() {
   const uri = process.env.DATABASE_URL;
   if (!uri) throw new Error("DATABASE_URL não configurada.");
-  if (!pool) pool = mysql.createPool(uri);
-  return pool;
-}
-async function ensureTable() {
-  await getPool().execute(`CREATE TABLE IF NOT EXISTS lumina_site_content (
-    content_key VARCHAR(64) NOT NULL PRIMARY KEY,
-    payload LONGTEXT NOT NULL,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-  )`);
+  return neon(uri);
 }
 async function verifyAdmin(req: VercelRequest) {
   const authorization = req.headers.authorization;
@@ -49,18 +40,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") {
     try {
-      await ensureTable();
-      const [rows] = await getPool().query("SELECT payload FROM lumina_site_content WHERE content_key = ?", ["main"]);
-      const row = (rows as Array<{ payload: string }>)[0];
-      return res.status(200).json({ content: row ? JSON.parse(row.payload) : null });
-    } catch { return res.status(503).json({ error: "Não foi possível carregar o conteúdo salvo." }); }
+      const sql = getSql();
+      const rows = await sql`SELECT payload FROM public.lumina_site_content WHERE content_key = ${"main"} LIMIT 1`;
+      return res.status(200).json({ content: rows[0]?.payload ?? null });
+    } catch {
+      return res.status(503).json({ error: "Não foi possível carregar o conteúdo salvo." });
+    }
   }
   if (req.method !== "PUT") { res.setHeader("Allow", "GET, PUT"); return res.status(405).json({ error: "Método não permitido." }); }
   try {
     if (!(await verifyAdmin(req))) return res.status(403).json({ error: "Acesso administrativo não autorizado." });
     if (!validContent(req.body)) return res.status(400).json({ error: "Conteúdo inválido. Confira os campos e tente novamente." });
-    await ensureTable();
-    await getPool().execute("INSERT INTO lumina_site_content (content_key, payload) VALUES (?, ?) ON DUPLICATE KEY UPDATE payload = VALUES(payload)", ["main", JSON.stringify(req.body)]);
+    const sql = getSql();
+    await sql`INSERT INTO public.lumina_site_content (content_key, payload, updated_at)
+      VALUES (main, ${JSON.stringify(req.body)}::jsonb, now())
+      ON CONFLICT (content_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = now()`;
     return res.status(200).json({ success: true, updatedAt: new Date().toISOString() });
-  } catch { return res.status(503).json({ error: "Não foi possível salvar. Verifique a conexão do banco de dados." }); }
+  } catch {
+    return res.status(503).json({ error: "Não foi possível salvar. Verifique a conexão do banco de dados." });
+  }
 }

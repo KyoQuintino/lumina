@@ -20,8 +20,6 @@ export const coverImages = {
   sucos10: remoteCover("10 Sucos.jpg"),
   sucos100: remoteCover("100-sucos-medicinas.jpg"),
   sucos101: remoteCover("101-sucos-detox-cover.jpg"),
-  arteGuerraNicolau: remoteCover("A-arte-da-guerra-Nicolau.jpg"),
-  arteGuerraSunTzu: remoteCover("A-arte-da-guerra-sun-tzu.jpg"),
   dias21: remoteCover("21-dias.jpg"),
   dias40: remoteCover("40-dias.jpg"),
   pazDiabo: remoteCover("A paz do diabo.jpg"),

@@ -4,7 +4,7 @@ import type { Book } from "@/lib/catalog";
 export function BookCover({ book, width = 112, height = 164, style }: { book: Book; width?: number; height?: number; style?: ViewStyle }) {
   return (
     <View style={[styles.cover, { width, height, backgroundColor: book.cover }, style]}>
-      <Image source={book.image} resizeMode="cover" style={styles.image} />
+      <Image source={book.coverUrl ? { uri: book.coverUrl } : book.image} resizeMode="cover" style={styles.image} />
     </View>
   );
 }

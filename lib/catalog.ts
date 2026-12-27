@@ -16,6 +16,7 @@ export type Book = {
   rating: string;
   tag?: string;
   featured?: boolean;
+  coverUrl?: string;
 };
 
 export const categories = ["Todos", "Espiritualidade", "Desenvolvimento", "Negócios", "Relacionamentos"];

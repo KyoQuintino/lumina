@@ -30,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const buffer = Buffer.from(body.data, "base64");
     if (buffer.length < 8 || buffer.length > 3 * 1024 * 1024) return res.status(413).json({ error: "O PDF deve ter até 3 MB." });
     if (buffer.subarray(0, 5).toString("ascii") !== "%PDF-") return res.status(400).json({ error: "O arquivo enviado não parece ser um PDF válido." });
-    const baseName = (body.fileName || "ebook.pdf").replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "ebook";
+    const baseName = (body.fileName || "ebook.pdf").replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "ebook";
     const blob = await put(`books/${Date.now()}-${baseName}.pdf`, buffer, {
       access: "private",
       addRandomSuffix: true,

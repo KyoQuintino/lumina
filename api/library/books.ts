@@ -24,14 +24,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const sql = getSql();
     const rows = await sql`
       SELECT e.book_id AS id, e.provider, e.granted_at,
-        b->>'title' AS title, b->>'author' AS author, b->>'description' AS description,
-        b->>'coverUrl' AS "coverUrl", (b->>'pdfPathname') IS NOT NULL AS "hasPdf"
+        book.value->>'title' AS title, book.value->>'author' AS author, book.value->>'description' AS description,
+        book.value->>'coverUrl' AS "coverUrl", (book.value->>'pdfPathname') IS NOT NULL AS "hasPdf"
       FROM public.lumina_entitlements e
       JOIN public.lumina_site_content c ON c.content_key = 'main'
-      CROSS JOIN LATERAL jsonb_array_elements(c.payload->'books') AS b
+      CROSS JOIN LATERAL jsonb_array_elements(c.payload->'books') AS book(value)
       WHERE e.active = true
         AND (e.buyer_uid = ${user.uid} OR lower(e.buyer_email) = ${user.email})
-        AND b->>'id' = e.book_id
+        AND book.value->>'id' = e.book_id
       ORDER BY e.granted_at DESC
     `;
     return res.status(200).json({ books: rows });

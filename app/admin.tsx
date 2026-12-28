@@ -18,7 +18,8 @@ export default function AdminScreen() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingCover, setUploadingCover] = useState(false);\n  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [content, setContent] = useState<SiteContent>({ books: toEditableBooks(), homepage: defaultHomepage });

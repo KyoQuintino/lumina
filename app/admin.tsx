@@ -42,8 +42,14 @@ export default function AdminScreen() {
           if (saved.ok) {
             const data = await saved.json() as { content?: SiteContent | null };
             if (data.content && Array.isArray(data.content.books)) {
-              setContent({ books: data.content.books, homepage: { ...defaultHomepage, ...data.content.homepage } });
-              setSelectedId(data.content.books[0]?.id ?? "");
+              const savedBooks = data.content.books;
+              const savedIds = new Set(savedBooks.map((book) => book.id));
+              const completeBooks = [
+                ...savedBooks,
+                ...toEditableBooks().filter((book) => !savedIds.has(book.id)),
+              ];
+              setContent({ books: completeBooks, homepage: { ...defaultHomepage, ...data.content.homepage } });
+              setSelectedId(completeBooks[0]?.id ?? "");
             }
           }
         }

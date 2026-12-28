@@ -2,7 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 type VercelRequest = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
 type VercelResponse = { status: (code: number) => VercelResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void };
-type EditableBook = { id: string; title: string; author: string; description: string; price: number; category: string; coverUrl?: string };
+type EditableBook = { id: string; title: string; author: string; description: string; price: number; category: string; coverUrl?: string; pdfPathname?: string };
 type SiteContent = { books: EditableBook[]; homepage: { eyebrow?: string; title?: string; description?: string; featuredBookId?: string } };
 
 function getSql() {
@@ -34,7 +34,7 @@ function validContent(value: unknown): value is SiteContent {
     typeof book.description === "string" && book.description.length <= 5000 &&
     typeof book.price === "number" && Number.isFinite(book.price) && book.price >= 0 && book.price <= 100000 &&
     typeof book.category === "string" && book.category.length <= 100 &&
-    (book.coverUrl === undefined || (typeof book.coverUrl === "string" && book.coverUrl.length <= 2000)));
+    (book.coverUrl === undefined || (typeof book.coverUrl === "string" && book.coverUrl.length <= 2000)) &&\n    (book.pdfPathname === undefined || (typeof book.pdfPathname === "string" && book.pdfPathname.startsWith("books/") && book.pdfPathname.length <= 500)));
 }
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");

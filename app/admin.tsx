@@ -18,6 +18,7 @@ export default function AdminScreen() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [content, setContent] = useState<SiteContent>({ books: toEditableBooks(), homepage: defaultHomepage });
@@ -52,6 +53,40 @@ export default function AdminScreen() {
     return unsubscribe;
   }, []);
 
+  const chooseCover = () => {
+    if (typeof document === "undefined" || !selected) return;
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = "image/jpeg,image/png,image/webp";
+    picker.onchange = async () => {
+      const file = picker.files?.[0];
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Escolha uma imagem JPG, PNG ou WEBP."); return; }
+      if (file.size > 4 * 1024 * 1024) { setError("A imagem deve ter até 4 MB."); return; }
+      setUploadingCover(true); setError(""); setNotice("");
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler a imagem."));
+          reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+          reader.readAsDataURL(file);
+        });
+        const token = await firebaseAuth.currentUser?.getIdToken();
+        if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
+        const response = await fetch("/api/admin/upload-cover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ fileName: file.name.replace(/\\.[^.]+$/, ""), contentType: file.type, data: dataUrl.split(",")[1] }),
+        });
+        const result = await response.json() as { url?: string; error?: string };
+        if (!response.ok || !result.url) throw new Error(result.error || "Não foi possível enviar a capa.");
+        updateBook({ coverUrl: result.url });
+        setNotice("Capa enviada. Salve as alterações para atualizar o catálogo.");
+      } catch (e) { setError(e instanceof Error ? e.message : "Falha ao enviar a capa."); }
+      finally { setUploadingCover(false); }
+    };
+    picker.click();
+  };
   const updateBook = (patch: Partial<EditableBook>) => {
     if (!selected) return;
     setContent((current) => ({ ...current, books: current.books.map((book) => book.id === selected.id ? { ...book, ...patch } : book) }));
@@ -111,7 +146,13 @@ export default function AdminScreen() {
         <Field label="Preço (R$)" value={String(selected.price)} keyboardType="decimal-pad" onChangeText={(raw)=>updateBook({price:Number(raw.replace(",","."))||0})} C={C}/>
         <Text style={styles.fieldLabel}>CATEGORIA</Text>
         <View style={styles.categoryOptions}>{categories.map((category) => <Pressable key={category} onPress={() => updateBook({ category })} style={[styles.categoryChip, selected.category === category && styles.categoryChipActive]}><Text style={[styles.categoryText, selected.category === category && styles.categoryTextActive]}>{category}</Text></Pressable>)}</View>
-        <Field label="URL da capa (imagem https)" value={selected.coverUrl || ""} onChangeText={(coverUrl)=>updateBook({coverUrl})} C={C}/>
+        <Text style={styles.fieldLabel}>CAPA DO E-BOOK</Text>
+        <Pressable onPress={chooseCover} disabled={uploadingCover} style={styles.smallButton}>
+          {uploadingCover ? <ActivityIndicator color={C.bg} size="small"/> : <MaterialIcons name="file-upload" size={18} color={C.bg}/>}
+          <Text style={styles.smallButtonText}>{uploadingCover ? "Enviando capa..." : "Enviar capa do dispositivo"}</Text>
+        </Pressable>
+        <Text style={styles.hint}>Selecione uma imagem JPG, PNG ou WEBP de até 4 MB. O arquivo será armazenado com segurança no espaço de capas da Lumina.</Text>
+        <Field label="Ou informe a URL da capa (HTTPS)" value={selected.coverUrl || ""} onChangeText={(coverUrl)=>updateBook({coverUrl})} C={C}/>
         <View style={styles.coverPreview}>
           <Image source={selected.coverUrl ? { uri: selected.coverUrl } : (defaultBooks.find((book) => book.id === selected.id)?.image ?? undefined)} style={styles.coverImage} resizeMode="cover" />
           <Text style={styles.hint}>{selected.coverUrl ? "Prévia da nova capa informada." : "Capa atual do catálogo. Informe uma URL HTTPS para substituí-la."}</Text>

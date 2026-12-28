@@ -109,9 +109,13 @@ export default function AdminScreen() {
         <Field label="Autor / editora" value={selected.author} onChangeText={(author)=>updateBook({author})} C={C}/>
         <Field label="Descrição" value={selected.description} onChangeText={(description)=>updateBook({description})} multiline C={C}/>
         <Field label="Preço (R$)" value={String(selected.price)} keyboardType="decimal-pad" onChangeText={(raw)=>updateBook({price:Number(raw.replace(",","."))||0})} C={C}/>
-        <Field label="Categoria" value={selected.category} onChangeText={(category)=>updateBook({category})} C={C}/>
+        <Text style={styles.fieldLabel}>CATEGORIA</Text>
+        <View style={styles.categoryOptions}>{categories.map((category) => <Pressable key={category} onPress={() => updateBook({ category })} style={[styles.categoryChip, selected.category === category && styles.categoryChipActive]}><Text style={[styles.categoryText, selected.category === category && styles.categoryTextActive]}>{category}</Text></Pressable>)}</View>
         <Field label="URL da capa (imagem https)" value={selected.coverUrl || ""} onChangeText={(coverUrl)=>updateBook({coverUrl})} C={C}/>
-        <Text style={styles.hint}>Use um endereço público de imagem terminado em .jpg, .png ou .webp. A troca da capa por arquivo será adicionada com armazenamento seguro.</Text>
+        <View style={styles.coverPreview}>
+          <Image source={selected.coverUrl ? { uri: selected.coverUrl } : (defaultBooks.find((book) => book.id === selected.id)?.image ?? undefined)} style={styles.coverImage} resizeMode="cover" />
+          <Text style={styles.hint}>{selected.coverUrl ? "Prévia da nova capa informada." : "Capa atual do catálogo. Informe uma URL HTTPS para substituí-la."}</Text>
+        </View>
         <Pressable onPress={removeBook} style={styles.removeButton}><MaterialIcons name="delete-outline" size={18} color="#E58A8A"/><Text style={styles.removeText}>Remover do catálogo</Text></Pressable>
       </View> : <Text style={styles.muted}>Nenhum e-book cadastrado.</Text>}
     </> : <View style={styles.editor}>

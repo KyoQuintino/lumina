@@ -15,6 +15,7 @@ async function getUser(req: VercelRequest) {
   return user?.localId && user.email ? { uid: user.localId, email: user.email.toLowerCase() } : null;
 }
 import { get } from "@vercel/blob";
+import { Readable } from "node:stream";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "private, no-store");
@@ -27,13 +28,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!bookId || bookId.length > 120) return res.status(400).json({ error: "E-book inválido." });
     const sql = getSql();
     const access = await sql`
-      SELECT b->>'pdfPathname' AS pathname, b->>'title' AS title
+      SELECT book.value->>'pdfPathname' AS pathname, book.value->>'title' AS title
       FROM public.lumina_entitlements e
       JOIN public.lumina_site_content c ON c.content_key = 'main'
-      CROSS JOIN LATERAL jsonb_array_elements(c.payload->'books') AS b
+      CROSS JOIN LATERAL jsonb_array_elements(c.payload->'books') AS book(value)
       WHERE e.active = true
         AND (e.buyer_uid = ${user.uid} OR lower(e.buyer_email) = ${user.email})
-        AND e.book_id = ${bookId} AND b->>'id' = e.book_id
+        AND e.book_id = ${bookId} AND book.value->>'id' = e.book_id
       LIMIT 1
     `;
     const item = access[0] as { pathname?: string; title?: string } | undefined;
@@ -45,8 +46,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `${download ? "attachment" : "inline"}; filename="${safeTitle}.pdf"`);
     res.setHeader("X-Content-Type-Options", "nosniff");
-    // @ts-ignore Vercel Node response supports piping streams.
-    blob.stream.pipe(res);
+    Readable.fromWeb(blob.stream as import("node:stream/web").ReadableStream).pipe(res as never);
     return;
   } catch { return res.status(503).json({ error: "Não foi possível abrir o PDF." }); }
 }

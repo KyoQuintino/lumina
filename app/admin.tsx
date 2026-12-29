@@ -1,5 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -104,7 +104,7 @@ export default function AdminScreen() {
       try {
         const token = await firebaseAuth.currentUser?.getIdToken();
         if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
-        const blob = await upload(`books/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`, file, {
+        const blob = await uploadPresigned(`books/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`, file, {
           access: "private",
           handleUploadUrl: "/api/admin/upload-pdf",
           headers: { Authorization: `Bearer ${token}` },

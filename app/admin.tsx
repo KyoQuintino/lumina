@@ -45,13 +45,8 @@ export default function AdminScreen() {
             const data = await saved.json() as { content?: SiteContent | null };
             if (data.content && Array.isArray(data.content.books)) {
               const savedBooks = data.content.books;
-              const savedIds = new Set(savedBooks.map((book) => book.id));
-              const completeBooks = [
-                ...savedBooks,
-                ...toEditableBooks().filter((book) => !savedIds.has(book.id)),
-              ];
-              setContent({ books: completeBooks, homepage: { ...defaultHomepage, ...data.content.homepage } });
-              setSelectedId(completeBooks[0]?.id ?? "");
+              setContent({ books: savedBooks, homepage: { ...defaultHomepage, ...data.content.homepage } });
+              setSelectedId(savedBooks[0]?.id ?? "");
             }
           }
         }
@@ -148,16 +143,34 @@ export default function AdminScreen() {
     setContent((current) => ({ ...current, books: [...current.books, item] }));
     setSelectedId(id); setTab("books");
   };
-  const removeBook = () => {
-    if (!selected) return;
-    Alert.alert("Remover e-book", `Deseja retirar "${selected.title}" do catálogo?`, [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Remover", style: "destructive", onPress: () => {
-        const next = content.books.filter((book) => book.id !== selected.id);
-        setContent((current) => ({ ...current, books: next }));
-        setSelectedId(next[0]?.id ?? "");
-      } },
-    ]);
+  const removeBook = async () => {
+    if (!selected || saving) return;
+    const confirmed = typeof window !== "undefined"
+      ? window.confirm(`Deseja excluir "${selected.title}" do catálogo?`)
+      : await new Promise<boolean>((resolve) => Alert.alert("Excluir e-book", `Deseja excluir "${selected.title}" do catálogo?`, [
+          { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
+          { text: "Excluir", style: "destructive", onPress: () => resolve(true) },
+        ]));
+    if (!confirmed) return;
+    const nextContent = { ...content, books: content.books.filter((book) => book.id !== selected.id) };
+    const currentUser = firebaseAuth.currentUser;
+    if (!currentUser) { setError("Sua sessão expirou. Entre novamente."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const token = await currentUser.getIdToken();
+      const response = await fetch("/api/admin/content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(nextContent),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Não foi possível excluir o e-book.");
+      setContent(nextContent);
+      setSelectedId(nextContent.books[0]?.id ?? "");
+      setNotice("E-book excluído do catálogo e alterações salvas.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Falha ao excluir o e-book.");
+    } finally { setSaving(false); }
   };
 
   if (loading) return <ScreenContainer><View style={styles.center}><ActivityIndicator color={C.gold} /><Text style={styles.muted}>Verificando acesso administrativo…</Text></View></ScreenContainer>;

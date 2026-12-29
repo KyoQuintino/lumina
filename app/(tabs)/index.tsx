@@ -1,6 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
+import { Alert, Linking } from "react-native";
 import { useSiteContent } from "@/lib/site-content";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -16,7 +17,7 @@ export default function HomeScreen() {
   const { palette } = useThemeContext();
   const COLORS = { bg: palette.background, surface: palette.surface, surfaceAlt: palette.surface, cream: palette.foreground, muted: palette.muted, gold: palette.primary, border: palette.border, green: palette.primary };
   const styles = useMemo(() => createStyles(COLORS), [palette]);
-  const { isOwned, addToLibrary, progress } = useLibrary();
+  const { isOwned, progress } = useLibrary();
   const { books, content } = useSiteContent();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
@@ -127,8 +128,8 @@ export default function HomeScreen() {
           <View style={styles.modalTop}><BookCover book={selectedBook} width={112} height={164} /><View style={styles.modalInfo}><Text style={styles.modalKicker}>{selectedBook.category.toUpperCase()}</Text><Text style={styles.modalTitle}>{selectedBook.title}</Text><Text style={styles.modalAuthor}>{selectedBook.author}</Text><Text style={styles.rating}>★ {selectedBook.rating} <Text style={styles.ratingMuted}>· {selectedBook.pages} páginas</Text></Text></View></View>
           <Text style={styles.modalDescription}>{selectedBook.description}</Text>
           <View style={styles.modalDivider} />
-          {isOwned(selectedBook.id) ? <Pressable onPress={() => { setSelectedBook(null); router.push(`/reader/${selectedBook.id}`); }} style={styles.primaryButton}><MaterialIcons name="menu-book" size={19} color={COLORS.bg} /><Text style={styles.primaryButtonText}>Ler agora</Text></Pressable> : <Pressable onPress={() => { addToLibrary(selectedBook.id); }} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Comprar por {formatPrice(selectedBook.price)}</Text><MaterialIcons name="arrow-forward" size={18} color={COLORS.bg} /></Pressable>}
-          {!isOwned(selectedBook.id) && <Text style={styles.secureNote}>Compra demonstrativa · título liberado na sua biblioteca</Text>}
+          {isOwned(selectedBook.id) ? <Pressable onPress={() => { setSelectedBook(null); router.push(`/reader/${selectedBook.id}`); }} style={styles.primaryButton}><MaterialIcons name="menu-book" size={19} color={COLORS.bg} /><Text style={styles.primaryButtonText}>Ler agora</Text></Pressable> : <Pressable onPress={async () => { const url = selectedBook.checkoutUrl?.trim(); if (!url || !/^https:\/\//i.test(url)) { Alert.alert("Link de pagamento não cadastrado", "Adicione o link Hotmart deste e-book no painel administrativo."); return; } try { await Linking.openURL(url); } catch { Alert.alert("Não foi possível abrir o checkout", "Confira o link de pagamento no painel administrativo."); } }} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Comprar por {formatPrice(selectedBook.price)}</Text><MaterialIcons name="arrow-forward" size={18} color={COLORS.bg} /></Pressable>}
+          {!isOwned(selectedBook.id) && <Text style={styles.secureNote}>{selectedBook.checkoutUrl ? "Pagamento seguro pela Hotmart" : "Link de pagamento ainda não cadastrado"}</Text>}
           {isOwned(selectedBook.id) && <Text style={styles.secureNote}>Disponível para leitura e download offline</Text>}
         </View></View>}
       </Modal>

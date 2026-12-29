@@ -1,4 +1,4 @@
-import { put } from "@vercel/blob";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 
 type VercelRequest = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
 type VercelResponse = { status: (code: number) => VercelResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void };
@@ -23,21 +23,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Método não permitido." }); }
   try {
     if (!(await verifyAdmin(req))) return res.status(403).json({ error: "Acesso administrativo não autorizado." });
-    const body = req.body as { fileName?: string; data?: string } | undefined;
-    if (!body || typeof body.data !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.data)) {
-      return res.status(400).json({ error: "Envie um arquivo PDF válido." });
-    }
-    const buffer = Buffer.from(body.data, "base64");
-    if (buffer.length < 8 || buffer.length > 3 * 1024 * 1024) return res.status(413).json({ error: "O PDF deve ter até 3 MB." });
-    if (buffer.subarray(0, 5).toString("ascii") !== "%PDF-") return res.status(400).json({ error: "O arquivo enviado não parece ser um PDF válido." });
-    const baseName = (body.fileName || "ebook.pdf").replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "ebook";
-    const blob = await put(`books/${Date.now()}-${baseName}.pdf`, buffer, {
-      access: "private",
-      addRandomSuffix: true,
-      contentType: "application/pdf",
+    const body = req.body as HandleUploadBody;
+    const request = new Request("https://lumina-theta-seven-19.vercel.app/api/admin/upload-pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
-    return res.status(200).json({ pathname: blob.pathname });
+    const jsonResponse = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async (pathname) => {
+        if (!pathname.startsWith("books/") || !pathname.toLowerCase().endsWith(".pdf")) {
+          throw new Error("Caminho de PDF inválido.");
+        }
+        return {
+          allowedContentTypes: ["application/pdf"],
+          maximumSizeInBytes: 10 * 1024 * 1024,
+          addRandomSuffix: true,
+          tokenPayload: JSON.stringify({ purpose: "lumina-private-ebook-pdf" }),
+        };
+      },
+    });
+    return res.status(200).json(jsonResponse);
   } catch {
-    return res.status(503).json({ error: "Não foi possível armazenar o PDF privado. Verifique a conexão do armazenamento e tente novamente." });
+    return res.status(400).json({ error: "Não foi possível autorizar o envio do PDF privado. Confira o arquivo e tente novamente." });
   }
 }

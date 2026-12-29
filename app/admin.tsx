@@ -144,7 +144,7 @@ export default function AdminScreen() {
   };
   const addBook = () => {
     const id = `ebook-${Date.now()}`;
-    const item: EditableBook = { id, title: "Novo e-book", author: "Edição Lumina", description: "Adicione a descrição deste e-book.", price: 19.9, category: "Desenvolvimento", coverUrl: "" };
+    const item: EditableBook = { id, title: "Novo e-book", author: "Edição Lumina", description: "Adicione a descrição deste e-book.", price: 29.9, category: "Desenvolvimento", coverUrl: "", checkoutUrl: "" };
     setContent((current) => ({ ...current, books: [...current.books, item] }));
     setSelectedId(id); setTab("books");
   };
@@ -177,7 +177,9 @@ export default function AdminScreen() {
         <Field label="Título" value={selected.title} onChangeText={(title)=>updateBook({title})} C={C}/>
         <Field label="Autor / editora" value={selected.author} onChangeText={(author)=>updateBook({author})} C={C}/>
         <Field label="Descrição" value={selected.description} onChangeText={(description)=>updateBook({description})} multiline C={C}/>
-        <Field label="Preço (R$)" value={String(selected.price)} keyboardType="decimal-pad" onChangeText={(raw)=>updateBook({price:Number(raw.replace(",","."))||0})} C={C}/>
+        <Field label="Preço (R$)" value="29,90" onChangeText={()=>undefined} C={C}/>
+        <Field label="Link de pagamento Hotmart (HTTPS)" value={selected.checkoutUrl || ""} onChangeText={(checkoutUrl)=>updateBook({checkoutUrl})} C={C}/>
+        <Text style={styles.hint}>Cole o link de checkout individual deste e-book. O botão Comprar abrirá esse endereço. Confira se o preço no checkout também está em R$ 29,90.</Text>
         <Text style={styles.fieldLabel}>CATEGORIA</Text>
         <View style={styles.categoryOptions}>{categories.map((category) => <Pressable key={category} onPress={() => updateBook({ category })} style={[styles.categoryChip, selected.category === category && styles.categoryChipActive]}><Text style={[styles.categoryText, selected.category === category && styles.categoryTextActive]}>{category}</Text></Pressable>)}</View>
         <Text style={styles.fieldLabel}>CAPA DO E-BOOK</Text>

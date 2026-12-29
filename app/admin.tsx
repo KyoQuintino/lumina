@@ -145,13 +145,7 @@ export default function AdminScreen() {
   };
   const removeBook = async () => {
     if (!selected || saving) return;
-    const confirmed = typeof window !== "undefined"
-      ? window.confirm(`Deseja excluir "${selected.title}" do catálogo?`)
-      : await new Promise<boolean>((resolve) => Alert.alert("Excluir e-book", `Deseja excluir "${selected.title}" do catálogo?`, [
-          { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
-          { text: "Excluir", style: "destructive", onPress: () => resolve(true) },
-        ]));
-    if (!confirmed) return;
+    // Exclui diretamente: diálogos nativos podem ser bloqueados em WebViews móveis.
     const nextContent = { ...content, books: content.books.filter((book) => book.id !== selected.id) };
     const currentUser = firebaseAuth.currentUser;
     if (!currentUser) { setError("Sua sessão expirou. Entre novamente."); return; }

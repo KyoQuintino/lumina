@@ -1,4 +1,5 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { issueSignedToken } from "@vercel/blob";
+import { handleUploadPresigned, type HandleUploadPresignedBody } from "@vercel/blob/client";
 
 type VercelRequest = { method?: string; headers: Record<string, string | string[] | undefined>; body?: unknown };
 type VercelResponse = { status: (code: number) => VercelResponse; json: (body: unknown) => void; setHeader: (name: string, value: string) => void };
@@ -23,29 +24,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Método não permitido." }); }
   try {
     if (!(await verifyAdmin(req))) return res.status(403).json({ error: "Acesso administrativo não autorizado." });
-    const body = req.body as HandleUploadBody;
+    const body = req.body as HandleUploadPresignedBody;
     const request = new Request("https://lumina-theta-seven-19.vercel.app/api/admin/upload-pdf", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
-    const jsonResponse = await handleUpload({
+    const jsonResponse = await handleUploadPresigned({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
-        if (!pathname.startsWith("books/") || !pathname.toLowerCase().endsWith(".pdf")) {
-          throw new Error("Caminho de PDF inválido.");
-        }
-        return {
-          allowedContentTypes: ["application/pdf"],
-          maximumSizeInBytes: 10 * 1024 * 1024,
-          addRandomSuffix: true,
-          tokenPayload: JSON.stringify({ purpose: "lumina-private-ebook-pdf" }),
-        };
+      getSignedToken: async (pathname) => {
+        if (!pathname.startsWith("books/") || !pathname.toLowerCase().endsWith(".pdf")) throw new Error("Caminho de PDF inválido.");
+        const token = await issueSignedToken({
+          pathname, operations: ["put"], allowedContentTypes: ["application/pdf"],
+          maximumSizeInBytes: 10 * 1024 * 1024, validUntil: Date.now() + 15 * 60 * 1000,
+        });
+        return { token, urlOptions: {
+          allowedContentTypes: ["application/pdf"], maximumSizeInBytes: 10 * 1024 * 1024,
+          addRandomSuffix: true, validUntil: Date.now() + 10 * 60 * 1000,
+        }};
       },
     });
     return res.status(200).json(jsonResponse);
-  } catch {
-    return res.status(400).json({ error: "Não foi possível autorizar o envio do PDF privado. Confira o arquivo e tente novamente." });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Erro desconhecido";
+    console.error("[admin/upload-pdf]", message);
+    return res.status(400).json({ error: "Não foi possível autorizar o envio do PDF privado. " + message });
   }
 }

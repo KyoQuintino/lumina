@@ -1,4 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { upload } from "@vercel/blob/client";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -103,25 +104,17 @@ export default function AdminScreen() {
       const file = picker.files?.[0];
       if (!file) return;
       if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { setError("Selecione um arquivo PDF."); return; }
-      if (file.size > 3 * 1024 * 1024) { setError("O PDF deve ter até 3 MB nesta etapa."); return; }
+      if (file.size > 10 * 1024 * 1024) { setError("O PDF deve ter até 10 MB."); return; }
       setUploadingPdf(true); setError(""); setNotice("");
       try {
-        const data = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Não foi possível ler o PDF."));
-          reader.onerror = () => reject(new Error("Não foi possível ler o PDF."));
-          reader.readAsDataURL(file);
-        });
         const token = await firebaseAuth.currentUser?.getIdToken();
         if (!token) throw new Error("Sua sessão expirou. Entre novamente.");
-        const response = await fetch("/api/admin/upload-pdf", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ fileName: file.name, data: data.split(",")[1] }),
+        const blob = await upload(`books/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`, file, {
+          access: "private",
+          handleUploadUrl: "/api/admin/upload-pdf",
+          headers: { Authorization: `Bearer ${token}` },
         });
-        const result = await response.json() as { pathname?: string; error?: string };
-        if (!response.ok || !result.pathname) throw new Error(result.error || "Não foi possível enviar o PDF.");
-        updateBook({ pdfPathname: result.pathname });
+        updateBook({ pdfPathname: blob.pathname });
         setNotice("PDF enviado para armazenamento privado. Salve as alterações para vinculá-lo ao e-book.");
       } catch (e) { setError(e instanceof Error ? e.message : "Falha ao enviar o PDF."); }
       finally { setUploadingPdf(false); }
@@ -203,7 +196,7 @@ export default function AdminScreen() {
           {uploadingPdf ? <ActivityIndicator color={C.bg} size="small"/> : <MaterialIcons name="picture-as-pdf" size={18} color={C.bg}/>}
           <Text style={styles.smallButtonText}>{uploadingPdf ? "Enviando PDF..." : selected.pdfPathname ? "Substituir PDF privado" : "Enviar PDF do dispositivo"}</Text>
         </Pressable>
-        <Text style={styles.hint}>{selected.pdfPathname ? "PDF privado vinculado: " + selected.pdfPathname.split("/").pop() : "Envie um PDF de até 3 MB. O arquivo fica privado e não possui link público."}</Text>
+        <Text style={styles.hint}>{selected.pdfPathname ? "PDF privado vinculado: " + selected.pdfPathname.split("/").pop() : "Envie um PDF de até 10 MB. O arquivo fica privado e não possui link público."}</Text>
         <Pressable onPress={removeBook} style={styles.removeButton}><MaterialIcons name="delete-outline" size={18} color="#E58A8A"/><Text style={styles.removeText}>Remover do catálogo</Text></Pressable>
       </View> : <Text style={styles.muted}>Nenhum e-book cadastrado.</Text>}
     </> : <View style={styles.editor}>

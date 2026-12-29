@@ -48,11 +48,15 @@ export default async function handler(req:Req,res:Res) {
     if(!expected || !safeEqual(received,expected)) return res.status(401).json({error:"Webhook não autenticado."});
     const body=(req.body||{}) as any;
     const event=String(body.event||"");
+    const purchaseEvents=new Set(["PURCHASE_APPROVED","PURCHASE_COMPLETE","PURCHASE_REFUNDED","PURCHASE_PROTEST","PURCHASE_CHARGEBACK","PURCHASE_CANCELED","PURCHASE_EXPIRED","PURCHASE_DELAYED"]);
+    // Hotmart may send other notification families to the same URL. Acknowledge
+    // events this endpoint does not process so they are not retried forever.
+    if(!purchaseEvents.has(event)) return res.status(200).json({received:true,ignored:true});
     const data=body.data||{};
     const productId=String(data.product?.id||"");
-    const orderId=String(data.purchase?.transaction||body.id||"");
-    const email=String(data.buyer?.email||"").trim().toLowerCase();
-    if(!event || !productId || !orderId || !email || !email.includes("@")) return res.status(400).json({error:"Dados de compra incompletos."});
+    const orderId=String(data.purchase?.transaction||data.purchase?.id||body.id||"");
+    const email=String(data.buyer?.email||data.purchase?.buyer?.email||"").trim().toLowerCase();
+    if(!productId || !orderId || !email || !email.includes("@")) return res.status(400).json({error:"Dados obrigatórios da compra ausentes no evento Hotmart 2.0.0."});
     const bookId=getMapping("hotmart",productId);
     if(!bookId) return res.status(422).json({error:"Produto Hotmart ainda não associado a um e-book Lumina."});
     await recordOrder("hotmart",orderId,productId,bookId,email,statusFromHotmart(event),body);

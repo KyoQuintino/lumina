@@ -20,10 +20,7 @@ export function mergeBooks(overrides: EditableBook[] | null | undefined): Book[]
 
   const defaultsById = new Map(defaultBooks.map((book) => [book.id, book]));
   const savedIds = new Set(overrides.map((book) => book.id));
-  const completeCatalog = [
-    ...overrides,
-    ...toEditableBooks().filter((book) => !savedIds.has(book.id)),
-  ];
+  const completeCatalog = overrides;
   return completeCatalog
     .map((saved) => {
       const original = defaultsById.get(saved.id);

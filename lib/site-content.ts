@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { books as defaultBooks, type Book } from "@/lib/catalog";
 
-export type EditableBook = Pick<Book, "id" | "title" | "author" | "description" | "price" | "category"> & { coverUrl?: string; pdfPathname?: string };
+export type EditableBook = Pick<Book, "id" | "title" | "author" | "description" | "price" | "category"> & { coverUrl?: string; pdfPathname?: string; checkoutUrl?: string };
 export type SiteContent = {
   books: EditableBook[];
   homepage: { eyebrow?: string; title?: string; description?: string; featuredBookId?: string };

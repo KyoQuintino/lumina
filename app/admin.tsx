@@ -178,8 +178,8 @@ export default function AdminScreen() {
         <Field label="Autor / editora" value={selected.author} onChangeText={(author)=>updateBook({author})} C={C}/>
         <Field label="Descrição" value={selected.description} onChangeText={(description)=>updateBook({description})} multiline C={C}/>
         <Field label="Preço (R$)" value="29,90" onChangeText={()=>undefined} C={C}/>
-        <Field label="Link de pagamento Hotmart (HTTPS)" value={selected.checkoutUrl || ""} onChangeText={(checkoutUrl)=>updateBook({checkoutUrl})} C={C}/>
-        <Text style={styles.hint}>Cole o link de checkout individual deste e-book. O botão Comprar abrirá esse endereço. Confira se o preço no checkout também está em R$ 29,90.</Text>
+        <Field label="Link de pagamento ou página oficial (HTTPS)" value={selected.checkoutUrl || ""} onChangeText={(checkoutUrl)=>updateBook({checkoutUrl})} C={C}/>
+        <Text style={styles.hint}>Cole o link individual de pagamento ou a página oficial deste e-book. O botão Comprar abrirá esse endereço. Confira se o preço da oferta também está em R$ 29,90.</Text>
         <Text style={styles.fieldLabel}>CATEGORIA</Text>
         <View style={styles.categoryOptions}>{categories.map((category) => <Pressable key={category} onPress={() => updateBook({ category })} style={[styles.categoryChip, selected.category === category && styles.categoryChipActive]}><Text style={[styles.categoryText, selected.category === category && styles.categoryTextActive]}>{category}</Text></Pressable>)}</View>
         <Text style={styles.fieldLabel}>CAPA DO E-BOOK</Text>

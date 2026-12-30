@@ -49,17 +49,23 @@ export default async function handler(req:Req,res:Res) {
     const body=(req.body||{}) as any;
     const event=String(body.event||"");
     const purchaseEvents=new Set(["PURCHASE_APPROVED","PURCHASE_COMPLETE","PURCHASE_REFUNDED","PURCHASE_PROTEST","PURCHASE_CHARGEBACK","PURCHASE_CANCELED","PURCHASE_EXPIRED","PURCHASE_DELAYED"]);
-    // Hotmart may send other notification families to the same URL. Acknowledge
-    // events this endpoint does not process so they are not retried forever.
-    if(!purchaseEvents.has(event)) return res.status(200).json({received:true,ignored:true});
+    // Acknowledge unrelated Hotmart notification families without processing them.
+    if(!purchaseEvents.has(event)) return res.status(200).json({received:true,ignored:true,reason:"unsupported_event"});
     const data=body.data||{};
-    const productId=String(data.product?.id||"");
-    const orderId=String(data.purchase?.transaction||data.purchase?.id||body.id||"");
-    const email=String(data.buyer?.email||data.purchase?.buyer?.email||"").trim().toLowerCase();
-    if(!productId || !orderId || !email || !email.includes("@")) return res.status(400).json({error:"Dados obrigatórios da compra ausentes no evento Hotmart 2.0.0."});
+    const purchase=data.purchase||{};
+    const productId=String(data.product?.id||purchase.product?.id||body.product?.id||"");
+    const orderId=String(purchase.transaction||purchase.transaction_id||purchase.order_id||purchase.id||data.transaction||body.id||"");
+    const email=String(data.buyer?.email||purchase.buyer?.email||purchase.customer?.email||data.customer?.email||body.buyer?.email||"").trim().toLowerCase();
+    // Test notifications and non-purchase variants can omit buyer/order fields.
+    // Acknowledge them, but NEVER grant access unless all purchase fields exist.
+    const missing:string[]=[];
+    if(!productId) missing.push("product_id");
+    if(!orderId) missing.push("order_id");
+    if(!email || !email.includes("@")) missing.push("buyer_email");
+    if(missing.length) return res.status(200).json({received:true,ignored:true,reason:"incomplete_test_or_event_payload",missing});
     const bookId=getMapping("hotmart",productId);
     if(!bookId) return res.status(422).json({error:"Produto Hotmart ainda não associado a um e-book Lumina."});
     await recordOrder("hotmart",orderId,productId,bookId,email,statusFromHotmart(event),body);
-    return res.status(200).json({received:true});
+    return res.status(200).json({received:true,processed:true});
   } catch { return res.status(503).json({error:"Falha ao processar notificação Hotmart."}); }
 }

@@ -1,11 +1,5 @@
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from "react";
 
-const INITIAL_OWNED = ["a-biblia-que-voce-nao-leu", "foco"];
-const INITIAL_PROGRESS: Record<string, number> = {
-  "a-biblia-que-voce-nao-leu": 42,
-  foco: 16,
-};
-
 type LibraryContextValue = {
   ownedIds: string[];
   progress: Record<string, number>;
@@ -17,8 +11,9 @@ type LibraryContextValue = {
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 export function LibraryProvider({ children }: PropsWithChildren) {
-  const [ownedIds, setOwnedIds] = useState(INITIAL_OWNED);
-  const [progress, setProgressState] = useState(INITIAL_PROGRESS);
+  // Ownership must come from the authenticated server library, never from demo defaults.
+  const [ownedIds, setOwnedIds] = useState<string[]>([]);
+  const [progress, setProgressState] = useState<Record<string, number>>({});
 
   const value = useMemo<LibraryContextValue>(
     () => ({
